@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gecko Pit Radar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--pit:#0B1210;--moss:#16231D;--line:#2A3A31;--gecko:#B6F23C;--rug:#FF5A4E;--bone:#E8EFE9;--mist:#8DA096}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pit);color:var(--bone);font-family:Inter,system-ui,sans-serif}
+h1,h2,.num{font-family:'Space Grotesk',Inter,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font:700 20px 'Space Grotesk',sans-serif;letter-spacing:1px}
+.brand b{color:var(--gecko)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mist)}
+main{max-width:980px;margin:0 auto;padding:24px}
+h1{font-size:32px;margin:8px 0}
+p.sub{color:var(--mist);margin:0 0 20px;line-height:1.5}
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+input,select,button{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--moss);color:var(--bone);padding:12px 14px;min-height:44px}
+input{flex:1;min-width:240px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--gecko);color:var(--pit);border-color:var(--gecko)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--gecko);outline-offset:2px}
+.card{background:var(--moss);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.top{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.top .info{flex:1;min-width:200px}
+.top h2{margin:0 0 4px;font-size:22px;overflow-wrap:anywhere}
+.addr{font-size:12px;color:var(--mist);overflow-wrap:anywhere}
+.badge{display:inline-block;border-radius:8px;padding:4px 10px;font-weight:600;font-size:13px;margin-top:8px}
+.HIGH{background:var(--rug);color:var(--pit)}.MEDIUM{border:1px solid var(--bone)}.LOW{background:var(--gecko);color:var(--pit)}
+.row{display:grid;grid-template-columns:90px 190px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.st{font-weight:700}.FAIL{color:var(--rug)}.PASS{color:var(--gecko)}.WARN{color:var(--bone)}.UNKNOWN{color:var(--mist)}
+.det{color:var(--mist)}
+.msg{padding:16px;border:1px solid var(--line);border-radius:12px;color:var(--mist)}
+.msg.err{border-color:var(--rug);color:var(--bone)}
+footer{color:var(--mist);font-size:13px;margin-top:24px;line-height:1.5}
+@media(max-width:640px){.row{grid-template-columns:70px 1fr}.row .det{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 512 512" width="40" height="40" role="img" aria-label="Gecko Pit"><defs><clipPath id="c"><rect width="512" height="512" rx="116"/></clipPath></defs><rect width="512" height="512" rx="116" fill="#16231D"/><g clip-path="url(#c)"><polygon points="-30,300 35,285 62,215 100,278 135,195 175,262 215,240 300,212 400,262 478,316 420,348 330,372 300,420 300,560 -30,560" fill="#B6F23C" stroke="#B6F23C" stroke-width="22" stroke-linejoin="round"/><circle cx="236" cy="254" r="54" fill="#B6F23C"/><circle cx="326" cy="232" r="54" fill="#B6F23C"/></g><circle cx="236" cy="254" r="40" fill="#E8EFE9"/><circle cx="326" cy="232" r="40" fill="#E8EFE9"/><ellipse cx="246" cy="243" rx="9" ry="29" fill="#0B1210"/><ellipse cx="336" cy="221" rx="9" ry="29" fill="#0B1210"/></svg>
+    <span>GECKO <b>PIT</b> · Radar</span>
+  </div>
+  <span class="pill">Not financial advice</span>
+</header>
+<main>
+  <h1>Rug-Pull Radar</h1>
+  <p class="sub">Paste a Solana token address, or scan the newest pools. Each token gets a 0 to 100 risk score, and every point is explained.</p>
+  <div class="bar">
+    <input id="addr" placeholder="Solana token address" aria-label="Solana token address" autocomplete="off" spellcheck="false">
+    <button class="primary" id="scan">Scan token</button>
+  </div>
+  <div class="bar">
+    <button id="new">Scan newest pools</button>
+    <label for="limit" style="align-self:center;color:var(--mist)">How many:</label>
+    <select id="limit" aria-label="How many pools"><option>3</option><option selected>5</option><option>10</option></select>
+  </div>
+  <div id="out"><div class="msg">Results will show up here.</div></div>
+  <footer>The score comes from public data and simple rules. It spots patterns seen in past rug pulls. It is not a guarantee that a token is safe or a scam. Paper trading and learning only.</footer>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const out = $('#out');
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function gauge(score, level) {
+  const color = level === 'HIGH' ? '#FF5A4E' : level === 'LOW' ? '#B6F23C' : '#E8EFE9';
+  const w = document.createElement('div');
+  w.innerHTML = '<svg viewBox="0 0 200 120" width="170" role="img"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#2A3A31" stroke-width="16" stroke-linecap="round" pathLength="100"/><path class="arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="' + color + '" stroke-width="16" stroke-linecap="round" pathLength="100"/><text class="t" x="100" y="96" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="48" fill="#E8EFE9"></text></svg>';
+  const svg = w.firstChild;
+  svg.setAttribute('aria-label', 'Risk score ' + score + ' out of 100, ' + level + ' risk');
+  svg.querySelector('.arc').setAttribute('stroke-dasharray', Math.max(score, 1) + ' 100');
+  svg.querySelector('.t').textContent = score;
+  return svg;
+}
+function render(results) {
+  out.replaceChildren();
+  results.forEach(r => {
+    const card = el('section', 'card'), top = el('div', 'top'), info = el('div', 'info');
+    info.append(el('h2', '', r.pool || 'Unknown pool'));
+    if (r.token) info.append(el('div', 'addr', r.token));
+    info.append(el('span', 'badge ' + r.level, r.level + ' RISK · ' + r.score + '/100'));
+    top.append(gauge(r.score, r.level), info);
+    card.append(top);
+    r.checks.forEach(c => {
+      const row = el('div', 'row');
+      row.append(el('span', 'st ' + c.status, c.status), el('span', '', c.name), el('span', 'det', c.detail));
+      card.append(row);
+    });
+    out.append(card);
+  });
+}
+async function run(url, btn, label) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  out.replaceChildren(el('div', 'msg', label));
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    render(data);
+  } catch (e) {
+    out.replaceChildren(el('div', 'msg err', 'Error: ' + e.message));
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+$('#scan').onclick = () => {
+  const a = $('#addr').value.trim();
+  if (!a) { out.replaceChildren(el('div', 'msg err', 'Paste a token address first.')); return; }
+  run('/api/scan?address=' + encodeURIComponent(a), $('#scan'), 'Scanning token…');
+};
+$('#addr').addEventListener('keydown', e => { if (e.key === 'Enter') $('#scan').click(); });
+$('#new').onclick = () => run('/api/new?limit=' + $('#limit').value, $('#new'), 'Scanning newest pools… this takes a few seconds per pool.');
+</script>
+</body>
+</html>
