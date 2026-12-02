@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="style.css">
+<title>How the score works: Gecko Pit</title><meta name="description" content="The six checks behind the Radar risk score, and what they cannot tell you."></head><body>
+<header class="site"></header>
+<main><section class="sec"><div class="wrap">
+<h1>How the score works</h1>
+<p>The Radar adds up risk points from six checks, capped at 100. Higher means riskier. Each check lists its own reason, so you can see exactly where the points came from.</p>
+<div class="wide"><table class="tbl"><thead><tr><th>Check</th><th>What it looks at</th><th>Most points</th></tr></thead><tbody>
+<tr><td><b>Liquidity</b></td><td>Money in the pool. Under $5,000 fails, under $25,000 is thin, under $100,000 is moderate.</td><td>25</td></tr>
+<tr><td><b>Holder concentration</b></td><td>Share held by the top 10 wallets. Over 80% fails, over 60% warns.</td><td>25</td></tr>
+<tr><td><b>Mint and freeze authority</b></td><td>Whether the creator can still print more tokens or freeze wallets.</td><td>25</td></tr>
+<tr><td><b>Pool age</b></td><td>Under 1 hour fails. Under 24 hours warns.</td><td>10</td></tr>
+<tr><td><b>Token info and socials</b></td><td>Whether any website or social link is listed.</td><td>10</td></tr>
+<tr><td><b>Trading pattern</b></td><td>Many buys with no sells, volume far above liquidity, a collapsing price, or high volume from very few wallets.</td><td>40</td></tr></tbody></table></div>
+<h3>Reading the result</h3>
+<p>0 to 34 is Low, 35 to 64 is Medium, 65 and up is High. Missing data shows as Unknown and adds a few points, because not knowing is a small risk by itself.</p>
+</div></section>
+<section class="sec"><div class="wrap">
+<h2>What this cannot tell you</h2>
+<p>The thresholds are starting guesses, not tested limits. A high score means a token looks like past rug pulls. It does not prove a scam, and a low score does not prove a token is safe.</p>
+<p>Top-10 holder share can include the liquidity pool itself, which may overstate risk. New tokens often have no holder data yet.</p>
+<h3>Validation status</h3>
+<p>The backtest has not been run yet. It will check how many past collapsed launches the Radar flagged out of how many it reviewed, and the thresholds will be tuned from that result. Until then, treat the score as a guide.</p>
+<h3>Where the data comes from</h3>
+<p>Pool and token data comes from the free GeckoTerminal API, which CoinGecko runs. It limits how many requests a connection can make each minute.</p>
+</div></section></main>
+<footer class="foot"></footer><script src="site.js"></script></body></html>
